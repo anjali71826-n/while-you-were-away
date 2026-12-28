@@ -77,7 +77,7 @@ function fixButton(task) {
 
 const statusOf = (task) => ({
   done: () => say(task.once ? 'once' : task.late ? 'ranLate' : 'onTime'),
-  empty: () => say('noAnswer'), missed: () => say('didNot'), running: () => say('running'), waiting: () => say('next', { when: next(task) }),
+  empty: () => say('noAnswer'), missed: () => say('didNot'), running: () => say('running'), waiting: () => (task.paused ? say('paused') : say('next', { when: next(task) })),
 }[task.state]());
 
 /* Home: the app's own Agents screen, with what happened while you were away on top. */
@@ -154,16 +154,17 @@ const top = (title) => [
 function home() {
   const { tasks, draft, schedules } = store.state;
   const need = tasks.filter((task) => needsYou(task) || task.state === 'running');
-  const rest = tasks.filter((task) => !need.includes(task));
+  const soon = tasks.filter((task) => task.state === 'waiting');
+  const done = tasks.filter((task) => task.state === 'done');
   const list = (name, items) => items.length > 0 && h('section', { 'aria-labelledby': name }, h('h2.minor', { id: name }, say(name)), h('ul.cards', {}, items));
-  const grouped = need.length > 0;
+  const grouped = need.length > 0 || (done.length > 0 && soon.length > 0);
   return [h('div.scroll', {}, top(say('app')), usage(),
     !schedules && tasks.some((task) => !task.once) && h('section.card.off', {}, h('div', {}, h('strong', {}, say('offTitle')), h('span', {}, say('offText'))),
       button(say('turnOn'), () => store.turn('schedules', true), 'primary.small')),
     away(tasks),
     !tasks.length && !draft?.failed && empty(),
-    grouped ? [list('needYou', [draft?.failed && unset(draft), ...need.map(card)].filter(Boolean)), list('finished', rest.map(card))]
-      : h('ul.cards', {}, draft?.failed && unset(draft), rest.map(card))),
+    grouped ? [list('needYou', [draft?.failed && unset(draft), ...need.map(card)].filter(Boolean)), list('finished', done.map(card)), list('soon', soon.map(card))]
+      : h('ul.cards', {}, draft?.failed && unset(draft), [...done, ...soon].map(card))),
   h('div.dock', {}, composer(say('newAsk'), store.readyAccount(), plan), tabs())];
 }
 

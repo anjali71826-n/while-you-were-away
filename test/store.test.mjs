@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStore, needsYou, nextRun, NOW, readRequest } from '../store.js';
+import { createStore, needsYou, nextRun, NOW, readRequest, taskName } from '../store.js';
 
 test('each task that needs you names one fix, and the fix makes it run', () => {
   const store = createStore();
@@ -69,4 +69,17 @@ test('a new time from the chat moves the task, and words with no time leave it',
   store.answerIn('dinner', 'Thanks', null);
   assert.equal(store.find('dinner').time, 540);
   assert.equal(store.find('dinner').log.length, 2);
+});
+
+test('names a task by what it does, without the time or the words that ask', () => {
+  assert.equal(taskName('Schedule a product tip daily at 2:00PM'), 'Product tip');
+  assert.equal(taskName('Every day at 8 AM, give me one product design tip'), 'Product design tip');
+  assert.equal(taskName('Everyday at 8 AM give me one product design tips'), 'Product design tips');
+  assert.equal(taskName('Every weekday at 7 PM, suggest a dinner'), 'Dinner');
+  assert.equal(taskName('Remind me to drink water every day at 10'), 'Drink water');
+  assert.equal(taskName('Teach me 5 Spanish words each morning'), 'Teach me 5 Spanish words');
+  assert.equal(taskName('Set a schedule that runs every day at 8 in the morning. It gives one tip. Title it Design tip.'), 'Design tip');
+  assert.equal(taskName('كل يوم الساعة 8 صباحًا، أعطني نصيحة في تصميم المنتجات'), 'نصيحة في تصميم المنتجات');
+  assert.equal(taskName('كل يوم الساعة 9 مساءً، احكِ قصة قبل النوم'), 'قصة قبل النوم');
+  assert.equal(taskName('daily at 8 AM'), 'daily at 8 AM');
 });

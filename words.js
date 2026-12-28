@@ -1,8 +1,10 @@
+import { taskName } from './store.js';
+
 // Every word on the screen, in English and Arabic. `{name}` is filled in by say().
 const WORDS = {
   en: {
     newAsk: 'What should a new agent do?', message: 'Message {name}', used: '{used}% used', full: 'Back at {back}',
-    needYou: 'Need you', finished: 'Done', since2: 'Since {time} last night: {tally}', once: 'Ran once',
+    needYou: 'Need you', finished: 'Done', soon: 'Coming up', since2: 'Since {time} last night: {tally}', once: 'Ran once',
     moved: 'Moved to {time}. Next run: {when}.', hint: 'This concept only changes the time. Try “Make it 9 AM”.',
     offTitle: 'Schedules are off', offText: 'Nothing will run until you turn them on.', tried: 'Tried {count} times, last at {time}.', triedOnce: 'Tried once, at {time}.',
     browser: 'Browser', wallet: 'Wallet', walletTitle: 'AI Wallet', schedulesText: 'Agents can run at set times and notify you.', notificationsText: 'Tells you when an answer is ready.',
@@ -54,7 +56,7 @@ const WORDS = {
   },
   ar: {
     newAsk: 'ما الذي تريده من وكيل جديد؟', message: 'راسل {name}', used: 'استُخدم {used}%', full: 'يعود {back}',
-    needYou: 'بحاجة إليك', finished: 'اكتملت', since2: 'منذ {time} مساء أمس: {tally}', once: 'نُفِّذت مرة واحدة',
+    needYou: 'بحاجة إليك', finished: 'اكتملت', soon: 'المواعيد القادمة', since2: 'منذ {time} مساء أمس: {tally}', once: 'نُفِّذت مرة واحدة',
     moved: 'نُقل الموعد إلى {time}. التنفيذ التالي: {when}.', hint: 'هذا التصوّر يغيّر الوقت فقط. جرّب «اجعلها 9 صباحًا».',
     offTitle: 'المواعيد متوقفة', offText: 'لن يعمل شيء حتى تشغّلها.', tried: 'جرت المحاولة {count} مرات، آخرها {time}.', triedOnce: 'جرت محاولة واحدة، {time}.',
     browser: 'المتصفح', wallet: 'المحفظة', walletTitle: 'محفظة AI', schedulesText: 'يمكن للوكلاء العمل في أوقات محددة وإشعارك.', notificationsText: 'تخبرك عندما يصبح الجواب جاهزًا.',
@@ -118,7 +120,5 @@ export function speaker(locale) {
   const when = ({ day, time: minutes }) => say(['today', 'tomorrow'][day] ?? 'later', {
     time: time(minutes), day: weekday.format(new Date(Date.UTC(2026, 11, 29 + day))),
   });
-  // A request reads as a title without its time: "Every day at 8 AM, give me one tip" is "Give me one tip".
-  const short = (text) => text.replace(/^(every\s*(day|weekday)|weekdays|كل يوم|أيام العمل)[^,،]*[,،]\s*(?=\S)/i, '').replace(/^./, (letter) => letter.toUpperCase());
-  return { say, time, when, title: (task) => (words[task.id] ? say(task.id) : short(task.text)), answer: (task) => words[`${task.id}A`] ?? '' };
+  return { say, time, when, title: (task) => (words[task.id] ? say(task.id) : taskName(task.text)), answer: (task) => words[`${task.id}A`] ?? '' };
 }

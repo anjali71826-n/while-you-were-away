@@ -182,3 +182,24 @@ export function readRequest(text) {
   const days = /weekday|week day|أيام العمل/i.test(latin) ? 'weekdays' : 'every';
   return { text: text.trim(), time: hours < 24 && minutes < 60 ? at(hours, minutes) : null, days };
 }
+
+// A short name for a task, from the request without its time, its days and the words that ask: "Schedule a product tip
+// daily at 2:00PM" is "Product tip". A name given in the request wins.
+export function taskName(text) {
+  const given = text.match(/(?:title|call|name) it ["“]?([^."”]+)/i);
+  if (given) {
+    return given[1].trim();
+  }
+  let name = text
+    .replace(/\b(?:(?:on )?(?:every|each)\s*(?:day|weekday|week day|morning|evening|night)|everyday|daily|(?:on )?weekdays)\b/gi, ' ')
+    .replace(/(?:\b(?:at|around|by)\s+)?\b\d{1,2}(?::\d{2})?\s*(?:[ap]m\b|[ap]\.m\.)/gi, ' ')
+    .replace(/\bat\s+\d{1,2}(?::\d{2})?\b(?:\s+in the (?:morning|evening|afternoon))?/gi, ' ')
+    .replace(/كل (?:يوم|صباح|مساء)|يومي[ًا]*|أيام العمل/g, ' ')
+    .replace(/(?:الساعة\s*)?[\d٠-٩]{1,2}(?::[\d٠-٩]{2})?\s*(?:صباح\S*|مساء\S*)/g, ' ')
+    .replace(/\s+/g, ' ').replace(/\s+([,.،])/g, '$1').replace(/^[\s,.،]+|[\s,.،]+$/g, '');
+  const ask = /^(?:please|(?:can|could) you|schedule|remind me to|set up|(?:give|send|tell|show) me|suggest|tell|give|send|أعطني|أرسل لي|اقترح|احكِ|an?|the|one|1)\s+/i;
+  while (ask.test(name)) {
+    name = name.replace(ask, '');
+  }
+  return name ? name[0].toUpperCase() + name.slice(1) : text;
+}
