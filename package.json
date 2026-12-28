@@ -1,0 +1,1 @@
+{ "name": "while-you-were-away", "private": true, "type": "module", "scripts": { "test": "node --test", "start": "npx serve ." } }

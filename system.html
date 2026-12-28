@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>While you were away: design system</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      main { display: grid; gap: 48px; max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+      main > section { display: grid; gap: var(--s4); }
+      .lead { max-width: 62ch; color: var(--muted); }
+      .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--s4); }
+      .board { display: grid; align-content: start; gap: var(--s4); padding: 20px; border-radius: var(--round-big); background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+      .swatch { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--s3); font-size: 15px; }
+      .swatch i { height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--edge); }
+      .swatch code, .swatch small { display: block; color: var(--muted); font-size: 13px; }
+      body { background: var(--ground); }
+      .board .cards { grid-template-columns: minmax(0, 1fr); }
+      .type p { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Design system</h1>
+        <p class="lead">It starts from the app’s own look, measured on my screenshots: its grounds, cards, type and blue. What I added is a way to say what ran, in light, dark and Arabic.</p>
+        <p><a href="index.html">Back to the prototype</a></p>
+      </header>
+      <section>
+        <h2>Colour</h2>
+        <p class="lead">The ratio is each colour against the ground it is used on, worked out by this page. Text needs 4.5, and the edge of a control needs 3.</p>
+        <div class="pair" id="colour"></div>
+      </section>
+      <section>
+        <h2>What ran</h2>
+        <p class="lead">Shape carries the meaning, so it reads without colour. A full dot ran and left an answer. A ring needs you. A broken line after the ring means the task never started.</p>
+        <div class="pair" id="rail"></div>
+      </section>
+      <section>
+        <h2>Actions and controls</h2>
+        <p class="lead">Every target is at least 44 pixels. A button names what happens next. One main action a card.</p>
+        <div class="pair" id="controls-board"></div>
+      </section>
+      <section>
+        <h2>Type</h2>
+        <div class="board type">
+          <h1>Agents</h1><p>36 extra bold, the screen</p>
+          <h2>While you were away</h2><p>20 bold, a card or a chat</p>
+          <strong style="font-size:17px">Spanish practice</strong><p>17 bold, a task</p>
+          <p style="font-size:16px">ChatGPT is used up until 11:00 AM.</p><p>16 regular, answers and requests. Reasons on a card are 15, times and chips 13.</p>
+          <p lang="ar" dir="rtl" style="font-size:20px;font-weight:700">أثناء غيابك</p><p>Noto Sans Arabic at the same sizes. Times keep Latin digits.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      import { picture } from './art.js';
+      import { speaker } from './words.js';
+      const COLOURS = [
+        ['ink', 'surface', 'Text on a card', 4.5], ['muted', 'ground', 'Quiet text', 4.5], ['ran', 'surface', 'It ran', 4.5],
+        ['missed', 'surface', 'It needs you', 4.5], ['ran', 'sunken', 'The open tab', 4.5], ['missed', 'missed-soft', 'Text in an alert', 4.5], ['on-action', 'action', 'Text on a button', 4.5],
+        ['muted', 'sunken', 'A button that is off', 4.5], ['edge', 'surface', 'Edge of a field', 3],
+      ];
+      const light = (hex) => {
+        const [r, g, b] = hex.match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      // styles.css sets the tokens on the root, so each board gets a copy of the values of its theme.
+      const rules = [...document.styleSheets].filter((sheet) => sheet.href?.endsWith('styles.css')).flatMap((sheet) => [...sheet.cssRules]);
+      const tokens = (selector) => Object.fromEntries([...rules.find((rule) => rule.selectorText === selector).style].filter((name) => name.startsWith('--')).map((name) => [name, rules.find((rule) => rule.selectorText === selector).style.getPropertyValue(name).trim()]));
+      const base = tokens(':root');
+      const THEMES = { light: base, dark: { ...base, ...tokens(':root[data-theme="dark"]') } };
+      const board = (theme, html, attributes = '') => `<div class="board" ${attributes} style="color-scheme:${theme};${Object.entries(THEMES[theme]).filter(([name]) => !name.startsWith('--aic')).map(([name, value]) => `${name}:${value}`).join(';')}">${html}</div>`;
+
+      document.querySelector('#colour').innerHTML = Object.entries(THEMES).map(([theme, values]) => board(theme, COLOURS.map(([front, back, use, need]) => {
+        const score = ratio(values[`--${front}`], values[`--${back}`]);
+        return `<div class="swatch"><i style="background:var(--${front})"></i><span>${use}<code>${front} on ${back}</code></span><span>${score.toFixed(1)}${score < need ? ' (too low)' : ''}</span></div>`;
+      }).join(''))).join('');
+
+      const states = (locale) => {
+        const { say, time, when, title } = speaker(locale);
+        const card = (state, id, minutes, status, line) => `<li class="card agent ${state}"><div class="open"><img class="face" src="${picture(id)}" alt="" /><span class="words"><span class="line"><strong>${title({ id })}</strong><time>${time(minutes)}</time></span>
+          <span class="status">${say(status)}</span><span class="preview whole">${line}</span><span class="chips"><span class="next">${say('next', { when: when({ day: 1, time: minutes }) })}</span></span></span></div></li>`;
+        return `<div class="night"><span>${time(1240)}</span><ol><li class="done"></li><li class="empty"></li><li class="missed"></li><li class="done"></li></ol><span>${time(492)}</span></div>
+          <ul class="cards">${card('done', 'dinner', 420, 'onTime', say('dinnerA'))}${card('empty', 'weather', 360, 'noAnswer', say('nothing'))}${card('missed', 'spanish', 390, 'didNot', say('limit', { account: 'ChatGPT', back: time(660) }))}</ul>`;
+      };
+      document.querySelector('#rail').innerHTML = board('light', states('en')) + board('dark', states('en')) + board('light', states('ar'), 'lang="ar" dir="rtl"');
+
+      const parts = (id) => `<button class="primary" type="button">Try again</button><button class="quiet" type="button">Keep it for later</button><button class="primary" type="button" disabled>Set schedule</button>
+        <div class="needs"><h3>One thing is off</h3><div class="need"><div><strong>Schedules</strong><span>Lets agents run at a set time.</span></div><button class="primary small" type="button">Turn on</button></div></div>
+        <label class="card always"><input type="checkbox" role="switch" checked /><span>Next time ChatGPT is used up, run on Claude without asking</span></label>
+        <div class="choices"><label><input type="radio" name="${id}" checked /><span>Every day</span></label><label><input type="radio" name="${id}" /><span>Weekdays</span></label></div>`;
+      document.querySelector('#controls-board').innerHTML = board('light', parts('a')) + board('dark', parts('b'));
+    </script>
+  </body>
+</html>

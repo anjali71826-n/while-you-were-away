@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>While you were away: before and after</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body { background: var(--ground); }
+      main { display: grid; gap: 72px; max-width: 980px; margin: 0 auto; padding: 40px 20px 72px; }
+      .lead { max-width: 60ch; margin-top: var(--s2); color: var(--muted); }
+      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) clamp(12px, 6vw, 72px); align-items: start; }
+      .pair > div { grid-column: 1 / -1; }
+      .pair p { max-width: 60ch; margin-top: var(--s1); }
+      figure { max-width: 393px; margin: 0; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: clamp(12px, 3vw, 28px); }
+      figcaption { margin-bottom: var(--s2); font-weight: 700; }
+      figcaption span { color: var(--muted); font-weight: 400; }
+      .none { padding: var(--s5); border: 1px dashed var(--edge); border-radius: var(--round-big); color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Before and after</h1>
+        <p class="lead">Before is the TensorPass app on my iPhone, on 28 December 2026, with the status bar cut off. After is my concept, not a TensorPass screen.</p>
+        <p class="lead"><a href="index.html">Open the prototype</a></p>
+      </header>
+      <section class="pair">
+        <div><h2>The list tells you what failed</h2><p>The first three agents in my list had failed, and they looked like the one that worked. Now one request is one card, named by its task. It says it isn’t set, however many times it was tried.</p></div>
+        <figure><figcaption>Before <span>The real app</span></figcaption><img src="images/before-list.jpg" width="738" height="1500" alt="The real Agents list. Three cards start with “I couldn’t set up the daily reminder” and are cut off. The fourth shows an answer. All four look the same." /></figure>
+        <figure><figcaption>After <span>My concept</span></figcaption><img src="images/after-list.jpg" width="786" height="1596" alt="One card says “This isn’t set. Nothing will run at 8:00 AM” with a Try again button. Below it, the dinner task shows its answer." /></figure>
+      </section>
+      <section class="pair">
+        <div><h2>The chat says where you stand</h2><p>The app said the scheduler rejected my request and gave no reason. Now it says that nothing will run, shows what it checked, and keeps the request ready to try again.</p></div>
+        <figure><figcaption>Before <span>The real app</span></figcaption><img src="images/before-chat.jpg" width="738" height="1500" alt="The real chat, where the agent says in a paragraph that it couldn’t set up the daily reminder." /></figure>
+        <figure><figcaption>After <span>My concept</span></figcaption><img src="images/after-chat.jpg" width="786" height="1596" alt="The chat shows a card, “This isn’t set”, with three checks that passed, a Try again button and a Keep it for later button." /></figure>
+      </section>
+      <section class="pair">
+        <div><h2>The setting comes to you</h2><p>The Schedules switch sits in the wallet’s settings, away from the agents. It stays there, and when it is off, the request itself shows it with a button to turn it on.</p></div>
+        <figure><figcaption>Before <span>The real app</span></figcaption><img src="images/before-settings.jpg" width="738" height="1000" alt="The real AI Wallet settings, with a Schedules switch above the list of wallets." /></figure>
+        <figure><figcaption>After <span>My concept</span></figcaption><img src="images/after-settings.jpg" width="786" height="1065" alt="A new request in the chat, with a card that says two things are off, Schedules and Notifications, each with a Turn on button." /></figure>
+      </section>
+      <section class="pair">
+        <div><h2>The morning after</h2><p>This part is new. It says what ran while you were away, what didn’t, and why, with one step to fix each.</p></div>
+        <figure><figcaption>Before</figcaption><p class="none">I have no screenshot here. I couldn’t set a schedule, so I never saw a scheduled run.</p></figure>
+        <figure><figcaption>After <span>My concept</span></figcaption><img src="images/after-morning.jpg" width="786" height="1596" alt="The Agents screen with a “While you were away” card, 2 done and 3 need you, and the tasks that need you below it." /></figure>
+      </section>
+    </main>
+  </body>
+</html>

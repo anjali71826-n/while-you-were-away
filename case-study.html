@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>While you were away: case study</title>
+    <meta name="description" content="How I found, tested and designed for scheduled AI agents that fail without saying so." />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body { background: var(--ground); }
+      main { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; font-size: 17px; line-height: 1.6; }
+      main > :is(p, ul, ol) { margin-top: var(--s4); text-wrap: pretty; }
+      main h2 { margin-top: 56px; font-size: 26px; }
+      main ul { padding-inline-start: 22px; list-style: disc; }
+      main ol { padding-inline-start: 24px; list-style: decimal; }
+      main li + li { margin-top: var(--s2); }
+      main a { font-weight: 600; }
+      figure { margin: var(--s5) 0; }
+      figure img { display: block; width: 100%; height: auto; border-radius: var(--round-big); }
+      .table { margin-top: var(--s4); overflow-x: auto; border-radius: var(--round); background: var(--surface); }
+      table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+      th, td { padding: var(--s3) var(--s4); text-align: start; vertical-align: top; }
+      tr + tr td, tbody td { border-top: 1px solid var(--line); }
+    </style>
+  </head>
+  <body>
+    <main>
+<h1>While you were away</h1>
+<p>I asked the TensorPass app for one design tip a day, and it refused 4 times out of 4. It never told me why, and its list showed the failed agents exactly like the one that worked. I designed the version I wanted that evening: it tells you if a task is really set, what ran, what didn’t, and the one thing to do about it.</p>
+<p><a href="index.html">Open the prototype</a>. It is an independent concept, not made by TensorPass.</p>
+<ul>
+<li><strong>My role:</strong> product and design. I ran the tests, chose the problem and made the decisions.</li>
+<li><strong>When:</strong> 28 December 2026</li>
+<li><strong>Evidence:</strong> my own test on one iPhone, and public comments from people who use other scheduled AI tools</li>
+<li><strong>Built with:</strong> AI Connect, and Claude for research, code and drafts</li>
+</ul>
+<h2>The problem</h2>
+<p><strong>When</strong> I give an agent a task for later, <strong>but</strong> the app doesn’t say clearly that it failed, <strong>help me</strong> know what is set and what came of it, <strong>so that</strong> I don’t wait for an answer that never comes.</p>
+<p>TensorPass’s <a href="https://apps.apple.com/us/app/tensorpass/id6840627315">App Store page</a> says an agent can run at a time you choose and notify you when the answer is ready. That promise only works if you can stop checking. If one task silently fails, you have to check all of them.</p>
+<h2>Why I chose this problem</h2>
+<p>I wanted a problem in TensorPass’s own product. AI suggested several, and I chose this one for three reasons:</p>
+<ol>
+<li><strong>It is central to what they build.</strong> Their app opens on Agents, and running at a set time is a feature they advertise.</li>
+<li><strong>I hit it myself.</strong> It failed 4 times out of 4 on my phone, so I wasn’t working from a guess.</li>
+<li><strong>The failure is easy to miss.</strong> You find out when the answer doesn’t come, and by then you may have stopped trusting the feature.</li>
+</ol>
+<p>After I chose it, public comments supported it: people who use ChatGPT and Claude also report scheduled tasks that fail without saying so.</p>
+<h2>How I got here</h2>
+<p>This was my second idea. The first was <a href="https://anjali71826-n.github.io/ask-the-work/">Ask the work</a>, a chat that answers questions about my case studies. It uses AI Connect, but it is about me and not about TensorPass’s product.</p>
+<p>So I changed the question from “what can I show about myself?” to “what does this company build, and where does it let people down?”</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>For</th>
+<th>Against</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fix my voicebot</td>
+<td>Uses my voicebot experience</td>
+<td>Not about TensorPass’s app</td>
+<td>Paused</td>
+</tr>
+<tr>
+<td>Approving an AI action</td>
+<td>Close to their product</td>
+<td>TensorPass already has approval cards</td>
+<td>Dropped</td>
+</tr>
+<tr>
+<td><strong>While you were away</strong></td>
+<td>Agents are the first screen of their app, and they can run on a schedule</td>
+<td>No proof yet that anyone had the problem</td>
+<td><strong>Chosen, after I tested it</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>At this point the last idea was only a guess, so I tested it on my own phone before I committed to it.</p>
+<h2>Testing the app on my phone</h2>
+<p>I ran each step on my own iPhone, with ChatGPT connected. Each try was there to rule something out.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What I did</th>
+<th>What happened</th>
+<th>What it told me</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asked for tonight’s dinner</td>
+<td>It worked</td>
+<td>Agents work when they run straight away</td>
+</tr>
+<tr>
+<td>Everyday at 8 AM give me one product design tips</td>
+<td>The scheduler rejected the request</td>
+<td>Something is wrong with schedules</td>
+</tr>
+<tr>
+<td>Looked for the Schedules switch</td>
+<td>It was already on</td>
+<td>A switched-off setting is not the reason</td>
+</tr>
+<tr>
+<td>Asked two new agents, for 8 AM and 6:30 PM</td>
+<td>Both failed: “the scheduling tool returned an error”</td>
+<td>Not a one-off, and not the time I picked</td>
+</tr>
+<tr>
+<td>Used the wording from TensorPass’s own App Store picture, with notifications allowed</td>
+<td>It failed again</td>
+<td>Not my wording, and not notifications</td>
+</tr>
+</tbody>
+</table></div>
+<p>That is 4 failures out of 4. I still don’t know the cause.</p>
+<p>The refusal was only half of the problem. The other half was what the app did next:</p>
+<ul>
+<li><strong>The list hid it.</strong> Three agents had failed and one had worked, and all four looked the same. The reason was cut off after a few words.</li>
+<li><strong>It looked set.</strong> After one failure the app added “Noted about you: The user wants one product design tip every day at 6:30 PM”. I could easily have read that as a yes.</li>
+<li><strong>Retrying made a mess.</strong> Each new try left another agent behind, with a nickname such as hungryUmbrella instead of its task.</li>
+<li><strong>The switch was far away.</strong> Schedules sits in the AI Wallet’s settings, next to wallets and recovery words.</li>
+<li><strong>It gave up.</strong> Its advice was to use my calendar.</li>
+</ul>
+<figure><img src="images/case-app-test.jpg" width="1030" height="1072" loading="lazy" alt="My own screenshots of the TensorPass app: an Agents list where three failed agents look like the one that worked, and a chat where the schedule failed twice" /></figure>
+<h2>What other people say in public</h2>
+<p>I couldn’t interview people for this project, so I used what they had already written. With AI, I read 6 threads on OpenAI’s forum and 8 public bug reports about scheduled tasks in ChatGPT and Claude. None of them is about TensorPass. The summaries are in my words, and each link goes to the original.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What goes wrong</th>
+<th>Who describes it</th>
+<th>What I took from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It says it’s set, and it isn’t</td>
+<td><a href="https://community.openai.com/t/chatgpt-tasks-gpt-4o-with-scheduled-tasks-broken/1091150/22">AgentKris</a> got a confirmation for 9 AM headlines, but no schedule appeared and nothing came. <a href="https://community.openai.com/t/scheduled-tasks-are-breaking/1390827/8">anja_h</a> was told a task was set and couldn’t find it.</td>
+<td>Say “set” only once it is saved</td>
+</tr>
+<tr>
+<td>It didn’t run, and nobody said so</td>
+<td>One person <a href="https://github.com/anthropics/claude-code/issues/76961">finds out the next morning</a>, when the files are missing. Another saw tasks <a href="https://github.com/anthropics/claude-code/issues/33586">skipped with no error</a> on two computers.</td>
+<td>Show misses first, without being asked</td>
+</tr>
+<tr>
+<td>It’s marked done, but no work was done</td>
+<td><a href="https://community.openai.com/t/scheduled-tasks-are-breaking/1390827/9">cryptocean</a> saw a run logged with nothing to read. <a href="https://community.openai.com/t/persistent-chatgpt-scheduled-task-failure-zero-tool-calls-during-automatic-execution-but-run-now-works/1427393/8">DriveFieldNotes</a> found a run marked completed whose files hadn’t moved.</td>
+<td>“Started” and “done” are different things</td>
+</tr>
+<tr>
+<td>There’s no reason, or the wrong one</td>
+<td><a href="https://community.openai.com/t/chatgpt-tasks-gpt-4o-with-scheduled-tasks-broken/1091150/13">One user</a> says most tries failed with no explanation. <a href="https://github.com/anthropics/claude-code/issues/44129">Another</a> was told the computer was asleep while using it.</td>
+<td>Give the reason, and don’t guess one</td>
+</tr>
+<tr>
+<td>Trying again makes copies</td>
+<td><a href="https://community.openai.com/t/chatgpt-tasks-gpt-4o-with-scheduled-tasks-broken/1091150/14">Benjamin123</a> noticed that redoing a schedule adds a new one.</td>
+<td>One request stays one row</td>
+</tr>
+</tbody>
+</table></div>
+<p>One comment became my test for the whole design. <a href="https://community.openai.com/t/persistent-chatgpt-scheduled-task-failure-zero-tool-calls-during-automatic-execution-but-run-now-works/1427393/4">NenoMosca</a> wrote: “I’d much rather receive an honest failure report than a polished response.”</p>
+<p><strong>What this can’t tell me.</strong> I searched for problems, so I found people with problems. It shows how these tools fail and how that feels. It doesn’t show how often it happens, or that TensorPass’s users feel the same.</p>
+<p><strong>It changed the design.</strong> My first draft had two results: ran, or didn’t run. The third row above showed me that a task can start, finish and still leave nothing. I added a third result, “No answer”.</p>
+<h2>The spec</h2>
+<p><strong>Goal:</strong> a person can trust a scheduled task without checking on it.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The task</th>
+<th>What you see</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can’t be set because a setting is off</td>
+<td>Which setting, and what it does</td>
+<td>Turn it on in the same place</td>
+</tr>
+<tr>
+<td>Can’t be set, and your settings are fine</td>
+<td>“This isn’t set. Nothing will run at 8:00 AM”, and what was checked</td>
+<td>Try again, or keep it for later</td>
+</tr>
+<tr>
+<td>Is set</td>
+<td>The day and time of the first run</td>
+<td>Pause it</td>
+</tr>
+<tr>
+<td>Ran and left an answer</td>
+<td>The answer</td>
+<td>Open it</td>
+</tr>
+<tr>
+<td>Finished with no answer</td>
+<td>“No answer”, and what it skipped</td>
+<td>Run it again</td>
+</tr>
+<tr>
+<td>Never started</td>
+<td>“Didn’t run”, and why</td>
+<td>One fix, named on the button</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rules</strong></p>
+<ol>
+<li>Nothing says “set” until it is saved.</li>
+<li>A run counts as done only when there is an answer to read.</li>
+<li>One request is one row, however many times you try.</li>
+<li>You never type a request twice.</li>
+<li>In the chat, every change waits for your approval.</li>
+</ol>
+<p><strong>Not included:</strong> why the real app refused me, shared tasks, and tasks that react to an event instead of a time.</p>
+<p><strong>What I would ship first</strong></p>
+<ol>
+<li><strong>The honest failure:</strong> “Not set” in the list, with the reason and Try again. It is the smallest piece, and the only part I saw fail myself.</li>
+<li><strong>Three results for each run:</strong> ran, no answer, didn’t run.</li>
+<li><strong>The morning summary</strong> with one-tap fixes. It is the most visible part, but it needs the first two to be true.</li>
+</ol>
+<h2>The design</h2>
+<p><strong>It lives inside the app people already have.</strong> I kept TensorPass’s own screens, cards and tabs, measured from my screenshots, and changed only what let me down. The tasks, answers and agent pictures are my own.</p>
+<figure><img src="images/case-design.jpg" width="1997" height="1350" loading="lazy" alt="My concept in the app’s own look: setting a schedule with what is off, the next morning’s summary, and one missed task with its reason and fix" /></figure>
+<p><strong>The night is a line.</strong> It starts when you left and ends now. A full dot ran. A ring needs you. A broken line after the ring means the task never started. The shapes differ as well as the colours, so it doesn’t rely on colour alone.</p>
+<p><strong>Tasks are named by what they do.</strong> The list says “Spanish practice”. The agent’s nickname is still there, one level down.</p>
+<figure><img src="images/case-before-after-list.jpg" width="1349" height="1350" loading="lazy" alt="Before: the real Agents list, where three failed agents look like the one that worked. After: my concept, where one card says it isn’t set" /></figure>
+<p><strong>When it can’t be set, the app checks first.</strong> I spent seven minutes ruling out the switch, my wording and notifications. Here the app shows those checks itself and says when nothing is yours to fix.</p>
+<figure><img src="images/case-before-after-chat.jpg" width="1349" height="1350" loading="lazy" alt="Before: the real chat, where the scheduler rejected the request. After: my concept, with what was checked and a Try again button" /></figure>
+<p><strong>One fix for each miss.</strong> The button says what happens next, such as “Run on Claude”. Once it has run, you can allow that every time, but it is off until you choose it.</p>
+<p><strong>A chat for the rest.</strong> AI Connect answers “What did I miss?” from the same data as the screen, and asks before it changes anything.</p>
+<p>It works in light and dark, and in English and Arabic with the layout mirrored. A small <a href="system.html">design system</a> sits behind it, linked from the prototype. All its text colours meet the 4.5 to 1 contrast level.</p>
+<figure><img src="images/case-dark-arabic.jpg" width="1350" height="1350" loading="lazy" alt="The Agents screen of my concept in dark mode, and in Arabic with the layout mirrored" /></figure>
+<h2>How I would measure it</h2>
+<p>These are proposals. I have no usage data.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>How it is counted</th>
+<th>What to watch beside it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Main: answers delivered</strong></td>
+<td>Runs that left an answer ÷ runs that were due, each week</td>
+<td>The total number of runs due, because the share can rise while people leave</td>
+</tr>
+<tr>
+<td>Requests that end up set</td>
+<td>Requests saved within 5 minutes ÷ requests made</td>
+<td>Tries for each request</td>
+</tr>
+<tr>
+<td>Misses fixed</td>
+<td>Missed runs fixed the same day ÷ missed runs</td>
+<td>Fixes that fail again the next day</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>People who still have a schedule 4 weeks after a miss</td>
+<td>The same for people with no miss</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How AI helped</h2>
+<p>I used Claude (Opus 5.6) as a researcher and a builder. The testing and the decisions were mine.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Claude did</th>
+<th>I did</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read TensorPass’s docs, public code and GitHub issues</td>
+<td>Questioned the first idea and turned it down</td>
+</tr>
+<tr>
+<td>Suggested project ideas and test steps</td>
+<td>Asked for something tied to TensorPass’s own product, and chose this one</td>
+</tr>
+<tr>
+<td>Found and sorted the public comments</td>
+<td>Ran every test on my own phone</td>
+</tr>
+<tr>
+<td>Wrote the code, the Arabic and the first draft of this page</td>
+<td>Chose public comments as the research, and made the final edit</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where it was wrong</strong></p>
+<ul>
+<li>It said schedules were probably switched off. I checked, and they were on.</li>
+<li>It said nothing in the app shows what an agent is for. My screenshots showed that some chats do.</li>
+<li>The first version of the chat couldn’t read the tasks. A test caught it.</li>
+</ul>
+<h2>What I don’t know yet</h2>
+<ul>
+<li><strong>The cause.</strong> This is one person, one phone and one evening. TensorPass may already know about it.</li>
+<li><strong>What a missed run looks like in the real app.</strong> I couldn’t set a schedule, so I never saw one run. That a used-up account or a locked wallet stops a run is my assumption.</li>
+<li><strong>Whether the design works for other people.</strong> Nobody has tested it. The chat has only been tried with a simulated AI account, and the Arabic needs a native speaker.</li>
+</ul>
+<p><strong>Next:</strong> find the cause with an engineer, then watch five people set a daily task and come back to it the next morning.</p>
+<h2>Research I have done with users before</h2>
+<p>This project has no interviews, but my work at Exotel does. For our contact center workspace I sat with agents during live calls at redBus, Ather and Slice for 1 to 2 days each, then interviewed agents and supervisors. That and input from other customers and testing gave us 41 points, which I sorted to decide what to solve first. Later, a usability test with 12 people found 92 issues. <a href="https://www.uiuxanjali.com/contact-center-workspace.html#research">Read the case study</a>.</p>
+    </main>
+  </body>
+</html>
